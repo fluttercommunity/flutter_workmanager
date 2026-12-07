@@ -1,3 +1,7 @@
+## 0.10.11
+
+ - **FIX**(android): stop mentioning `kotlin-android` in `build.gradle` so Flutter's KGP detector no longer warns (and will not fail) for this plugin (#743, flutter/flutter#189770). Requires Flutter 3.47 / Dart 3.13 so Flutter can apply KGP when `android.builtInKotlin=false`.
+
 ## 0.10.9
 
  - **FIX**(android): background tasks no longer fail ~30 seconds after start on Android 16 when the Dart isolate boots slowly — the worker now waits for a Dart readiness signal instead of sending the task before the isolate is ready (#738).

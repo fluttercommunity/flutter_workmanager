@@ -10,18 +10,13 @@ rootProject.allprojects {
 
 apply plugin: 'com.android.library'
 
-// AGP 9+ ships built-in Kotlin support and enables it by default; older
-// versions need the Kotlin Gradle Plugin (KGP) applied explicitly. Flutter
-// apps set `android.builtInKotlin=false` in gradle.properties
-// (flutter/flutter#183910) to keep the legacy KGP path working for
-// unmigrated plugins, so this module must apply KGP itself unless built-in
-// Kotlin is active. See #710 and #722.
-def agpMajor = com.android.Version.ANDROID_GRADLE_PLUGIN_VERSION.tokenize('.')[0] as int
-def builtInKotlin = agpMajor >= 9 &&
-    project.findProperty('android.builtInKotlin')?.toString() != 'false'
-if (!builtInKotlin) {
-    apply plugin: 'kotlin-android'
-}
+// Do not apply kotlin-android / org.jetbrains.kotlin.android here.
+// Flutter's detectApplyingKotlinGradlePlugin regex-matches that string even
+// behind an if-guard (flutter/flutter#189770), which keeps this plugin on
+// the KGP warning list and will fail builds once the regex is tightened.
+// Follow the plugin-author Built-in Kotlin guide: keep only
+// kotlin.compilerOptions. When android.builtInKotlin=false (Flutter's
+// default), Flutter 3.47+ applies KGP to this module itself. See #743.
 
 android {
     // Conditional for compatibility with AGP <4.2.
@@ -59,24 +54,14 @@ android {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
     }
-
-    if (agpMajor < 9) {
-        kotlinOptions {
-            tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-                kotlinOptions.jvmTarget = "1.8"
-            }
-        }
-    }
 }
 
-// AGP 9: `kotlinOptions` inside `android {}` was removed. Configure the Kotlin
-// compiler via the `kotlin` extension (provided by built-in Kotlin, or by KGP
-// 2.0+ on the legacy path). Kept in sync with compileOptions above.
-if (agpMajor >= 9) {
-    kotlin {
-        compilerOptions {
-            jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_1_8
-        }
+// Configure the Kotlin compiler via the kotlin extension (built-in Kotlin on
+// AGP 9+, or KGP that Flutter applies when built-in Kotlin is off). Kept in
+// sync with compileOptions above.
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_1_8
     }
 }
 
