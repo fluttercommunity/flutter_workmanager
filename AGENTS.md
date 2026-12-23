@@ -11,7 +11,7 @@ Code & test conventions (previously in `CLAUDE.md`) are consolidated in the last
 ## Android / AGP facts
 - AGP 9 enables built-in Kotlin **by default**; Flutter apps write `android.builtInKotlin=false` + `android.newDsl=false` in gradle.properties (flutter/flutter#183910).
 - `workmanager_android` must not apply `kotlin-android` itself: Flutter >=3.44 applies it for the module when built-in Kotlin is off, and AGP provides it otherwise. Keep the `kotlin { compilerOptions }` block and the `flutter: ">=3.44.0"` constraint together.
-- When building the plugin through the example app, the FGP relocates the plugin's build dir: unit test results land in `example/build/workmanager_android/`, **not** `workmanager_android/android/build/`. `./gradlew :workmanager_android:testDebugUnitTest` currently runs 50 tests.
+- When building the plugin through the example app, the FGP relocates the plugin's build dir: unit test results land in `example/build/workmanager_android/`, **not** `workmanager_android/android/build/`. `./gradlew :workmanager_android:testDebugUnitTest` currently runs 63 tests.
 
 ## Release process
 - Release bumps go through a PR like everything else: branch with the pubspec + CHANGELOG bumps → PR → merge. Then tag the **merged** commit (squash merges change the SHA), push tags, publish, create the GitHub Release.

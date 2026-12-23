@@ -19,13 +19,14 @@ class WorkmanagerAndroid extends WorkmanagerPlatform {
   Future<void> initialize(
     Function callbackDispatcher, {
     @Deprecated(
-        'Use WorkmanagerDebug handlers instead. This parameter has no effect.')
+      'Use WorkmanagerDebug handlers instead. This parameter has no effect.',
+    )
     bool isInDebugMode = false,
   }) async {
     final callback = PluginUtilities.getCallbackHandle(callbackDispatcher);
-    await _api.initialize(InitializeRequest(
-      callbackHandle: callback!.toRawHandle(),
-    ));
+    await _api.initialize(
+      InitializeRequest(callbackHandle: callback!.toRawHandle()),
+    );
   }
 
   @override
@@ -43,25 +44,28 @@ class WorkmanagerAndroid extends WorkmanagerPlatform {
     ForegroundServiceConfig? foregroundServiceConfig,
     bool expedited = false,
   }) async {
-    await _api.registerOneOffTask(OneOffTaskRequest(
-      uniqueName: uniqueName,
-      taskName: taskName,
-      inputData: inputData?.cast<String?, Object?>(),
-      initialDelaySeconds: initialDelay?.inSeconds,
-      constraints: constraints,
-      existingWorkPolicy: existingWorkPolicy,
-      backoffPolicy: backoffPolicyDelay != null && backoffPolicy != null
-          ? BackoffPolicyConfig(
-              backoffPolicy: backoffPolicy,
-              backoffDelayMillis: backoffPolicyDelay.inMilliseconds,
-            )
-          : null,
-      tag: tag,
-      outOfQuotaPolicy: outOfQuotaPolicy,
-      foregroundServiceConfig:
-          resolveForegroundServiceConfig(foregroundServiceConfig),
-      expedited: expedited,
-    ));
+    await _api.registerOneOffTask(
+      OneOffTaskRequest(
+        uniqueName: uniqueName,
+        taskName: taskName,
+        inputData: inputData?.cast<String?, Object?>(),
+        initialDelaySeconds: initialDelay?.inSeconds,
+        constraints: constraints,
+        existingWorkPolicy: existingWorkPolicy,
+        backoffPolicy: backoffPolicyDelay != null && backoffPolicy != null
+            ? BackoffPolicyConfig(
+                backoffPolicy: backoffPolicy,
+                backoffDelayMillis: backoffPolicyDelay.inMilliseconds,
+              )
+            : null,
+        tag: tag,
+        outOfQuotaPolicy: outOfQuotaPolicy,
+        foregroundServiceConfig: resolveForegroundServiceConfig(
+          foregroundServiceConfig,
+        ),
+        expedited: expedited,
+      ),
+    );
   }
 
   @override
@@ -79,25 +83,28 @@ class WorkmanagerAndroid extends WorkmanagerPlatform {
     String? tag,
     ForegroundServiceConfig? foregroundServiceConfig,
   }) async {
-    await _api.registerPeriodicTask(PeriodicTaskRequest(
-      uniqueName: uniqueName,
-      taskName: taskName,
-      frequencySeconds: frequency?.inSeconds ?? 900, // Default 15 minutes
-      flexIntervalSeconds: flexInterval?.inSeconds,
-      inputData: inputData?.cast<String?, Object?>(),
-      initialDelaySeconds: initialDelay?.inSeconds,
-      constraints: constraints,
-      existingWorkPolicy: existingWorkPolicy,
-      backoffPolicy: backoffPolicyDelay != null && backoffPolicy != null
-          ? BackoffPolicyConfig(
-              backoffPolicy: backoffPolicy,
-              backoffDelayMillis: backoffPolicyDelay.inMilliseconds,
-            )
-          : null,
-      tag: tag,
-      foregroundServiceConfig:
-          resolveForegroundServiceConfig(foregroundServiceConfig),
-    ));
+    await _api.registerPeriodicTask(
+      PeriodicTaskRequest(
+        uniqueName: uniqueName,
+        taskName: taskName,
+        frequencySeconds: frequency?.inSeconds ?? 900, // Default 15 minutes
+        flexIntervalSeconds: flexInterval?.inSeconds,
+        inputData: inputData?.cast<String?, Object?>(),
+        initialDelaySeconds: initialDelay?.inSeconds,
+        constraints: constraints,
+        existingWorkPolicy: existingWorkPolicy,
+        backoffPolicy: backoffPolicyDelay != null && backoffPolicy != null
+            ? BackoffPolicyConfig(
+                backoffPolicy: backoffPolicy,
+                backoffDelayMillis: backoffPolicyDelay.inMilliseconds,
+              )
+            : null,
+        tag: tag,
+        foregroundServiceConfig: resolveForegroundServiceConfig(
+          foregroundServiceConfig,
+        ),
+      ),
+    );
   }
 
   @override
@@ -122,7 +129,8 @@ class WorkmanagerAndroid extends WorkmanagerPlatform {
   }) async {
     // Health research tasks are iOS 17+-specific, so this is a no-op on Android
     throw UnsupportedError(
-        'Health research tasks are not supported on Android');
+      'Health research tasks are not supported on Android',
+    );
   }
 
   @override
@@ -135,7 +143,8 @@ class WorkmanagerAndroid extends WorkmanagerPlatform {
   }) async {
     // Continued processing tasks are iOS 26+-specific, so this is a no-op on Android
     throw UnsupportedError(
-        'Continued processing tasks are not supported on Android');
+      'Continued processing tasks are not supported on Android',
+    );
   }
 
   @override
@@ -211,7 +220,8 @@ ForegroundServiceConfig? resolveForegroundServiceConfig(
         config.notificationText ?? _defaultForegroundNotificationText,
     notificationChannelId:
         config.notificationChannelId ?? _defaultForegroundNotificationChannelId,
-    notificationChannelName: config.notificationChannelName ??
+    notificationChannelName:
+        config.notificationChannelName ??
         _defaultForegroundNotificationChannelName,
     notificationId: config.notificationId ?? _defaultForegroundNotificationId,
     foregroundServiceType:
