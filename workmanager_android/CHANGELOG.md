@@ -1,3 +1,7 @@
+## 0.10.10
+
+ - **FIX**(android): Flutter no longer warns that the plugin applies the Kotlin Gradle Plugin; the plugin works with and without built-in Kotlin (#743, #747). Requires Flutter 3.44 or newer.
+
 ## 0.10.9
 
  - **FIX**(android): background tasks no longer fail ~30 seconds after start on Android 16 when the Dart isolate boots slowly — the worker now waits for a Dart readiness signal instead of sending the task before the isolate is ready (#738).

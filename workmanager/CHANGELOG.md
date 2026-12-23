@@ -1,3 +1,8 @@
+## 0.10.11
+
+ - **FIX**(android): Flutter no longer warns that the plugin applies the Kotlin Gradle Plugin; the plugin works with and without built-in Kotlin (#743, #747). Requires Flutter 3.44 or newer.
+ - **FIX**(apple): declare the `FlutterFramework` Swift Package Manager dependency that future Flutter versions require (#746).
+
 ## 0.10.10
 
  - **FIX**(android): background tasks no longer fail ~30 seconds after start on Android 16 when the Dart isolate boots slowly — the background handshake is Dart-initiated again (#738).
