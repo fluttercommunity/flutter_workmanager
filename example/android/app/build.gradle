@@ -1,6 +1,5 @@
 plugins {
     id "com.android.application"
-    id "kotlin-android"
     id "dev.flutter.flutter-gradle-plugin"
 }
 
@@ -24,11 +23,8 @@ if (flutterVersionName == null) {
 }
 
 android {
-    ndkVersion "27.0.12077973"
-    
-    sourceSets {
-        main.java.srcDirs += 'src/main/kotlin'
-    }
+    ndkVersion flutter.ndkVersion
+    compileSdk flutter.compileSdkVersion
 
     // Conditional for compatibility with AGP <4.2.
     if (project.android.hasProperty("namespace")) {
@@ -37,7 +33,6 @@ android {
 
     defaultConfig {
         applicationId "dev.fluttercommunity.workmanager.example"
-        compileSdk 35
         minSdkVersion flutter.minSdkVersion
         targetSdkVersion 35
         versionCode flutterVersionCode.toInteger()
@@ -58,14 +53,14 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-            kotlinOptions.jvmTarget = "17"
-        }
-    }
-
     lint {
         disable 'InvalidPackage'
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
 }
 
