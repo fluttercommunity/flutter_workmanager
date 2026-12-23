@@ -3,6 +3,39 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## 2026-12-23
+
+### Changes
+
+---
+
+Packages with breaking changes:
+
+ - There are no breaking changes in this release.
+
+Packages with other changes:
+
+ - [`workmanager` - `v0.10.11`](#workmanager---v01011)
+ - [`workmanager_android` - `v0.10.10`](#workmanager_android---v01010)
+ - [`workmanager_apple` - `v0.9.12`](#workmanager_apple---v0912)
+
+---
+
+#### `workmanager` - `v0.10.11`
+
+ - **FIX**(android): Flutter no longer warns that the plugin applies the Kotlin Gradle Plugin; the plugin works with and without built-in Kotlin (#743, #747). Requires Flutter 3.44 or newer.
+ - **FIX**(apple): declare the `FlutterFramework` Swift Package Manager dependency that future Flutter versions require (#746).
+
+#### `workmanager_android` - `v0.10.10`
+
+ - **FIX**(android): Flutter no longer warns that the plugin applies the Kotlin Gradle Plugin; the plugin works with and without built-in Kotlin (#743, #747). Requires Flutter 3.44 or newer.
+
+#### `workmanager_apple` - `v0.9.12`
+
+ - **FIX**(apple): declare the `FlutterFramework` Swift Package Manager dependency that future Flutter versions require (#746). Requires Flutter 3.41 or newer.
+
+---
+
 ## 2026-09-07
 
 ### Changes

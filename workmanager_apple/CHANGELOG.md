@@ -1,3 +1,7 @@
+## 0.9.12
+
+ - **FIX**(apple): declare the `FlutterFramework` Swift Package Manager dependency that future Flutter versions require (#746). Requires Flutter 3.41 or newer.
+
 ## 0.9.11
 
  - **FIX**: the plugin accepts the new Dart background-channel readiness signal (parity with the Android handshake fix, #738); no user-facing behavior change yet.
