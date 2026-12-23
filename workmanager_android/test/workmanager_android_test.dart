@@ -15,61 +15,50 @@ void main() {
 
     group('Platform-specific behavior', () {
       test(
-        'should throw UnsupportedError for registerProcessingTask (Android does not support BGTaskScheduler)',
-        () {
-          expect(
-            () => workmanager.registerProcessingTask('task', 'name'),
-            throwsA(
-              isA<UnsupportedError>().having(
-                (e) => e.message,
-                'message',
-                contains('Processing tasks are not supported on Android'),
-              ),
-            ),
-          );
-        },
-      );
+          'should throw UnsupportedError for registerProcessingTask (Android does not support BGTaskScheduler)',
+          () {
+        expect(
+          () => workmanager.registerProcessingTask('task', 'name'),
+          throwsA(isA<UnsupportedError>().having(
+            (e) => e.message,
+            'message',
+            contains('Processing tasks are not supported on Android'),
+          )),
+        );
+      });
 
       test(
-        'should throw UnsupportedError for registerHealthResearchTask (Android does not support BGHealthResearchTask)',
-        () {
-          expect(
-            () => workmanager.registerHealthResearchTask('task', 'name'),
-            throwsA(
-              isA<UnsupportedError>().having(
-                (e) => e.message,
-                'message',
-                contains('Health research tasks are not supported on Android'),
-              ),
-            ),
-          );
-        },
-      );
+          'should throw UnsupportedError for registerHealthResearchTask (Android does not support BGHealthResearchTask)',
+          () {
+        expect(
+          () => workmanager.registerHealthResearchTask('task', 'name'),
+          throwsA(isA<UnsupportedError>().having(
+            (e) => e.message,
+            'message',
+            contains('Health research tasks are not supported on Android'),
+          )),
+        );
+      });
 
       test(
-        'should throw UnsupportedError for printScheduledTasks (Android WorkManager does not expose task lists)',
-        () {
-          expect(
-            () => workmanager.printScheduledTasks(),
-            throwsA(
-              isA<UnsupportedError>().having(
-                (e) => e.message,
-                'message',
-                contains('printScheduledTasks is not supported on Android'),
-              ),
-            ),
-          );
-        },
-      );
+          'should throw UnsupportedError for printScheduledTasks (Android WorkManager does not expose task lists)',
+          () {
+        expect(
+          () => workmanager.printScheduledTasks(),
+          throwsA(isA<UnsupportedError>().having(
+            (e) => e.message,
+            'message',
+            contains('printScheduledTasks is not supported on Android'),
+          )),
+        );
+      });
 
-      test(
-        'getWorkInfo returns null when the platform has no record',
-        () async {
-          _mockGetWorkInfoReply(<Object?>[null]);
+      test('getWorkInfo returns null when the platform has no record',
+          () async {
+        _mockGetWorkInfoReply(<Object?>[null]);
 
-          expect(await workmanager.getWorkInfo('unknown-task'), isNull);
-        },
-      );
+        expect(await workmanager.getWorkInfo('unknown-task'), isNull);
+      });
 
       test('getWorkInfo maps the pigeon reply into a WorkInfo', () async {
         _mockGetWorkInfoReply(<Object?>[
@@ -194,10 +183,8 @@ void main() {
 
       test('should support Android-specific expedited work policies', () {
         // Test OutOfQuotaPolicy which is Android-specific for expedited jobs
-        expect(
-          () => OutOfQuotaPolicy.runAsNonExpeditedWorkRequest,
-          returnsNormally,
-        );
+        expect(() => OutOfQuotaPolicy.runAsNonExpeditedWorkRequest,
+            returnsNormally);
         expect(() => OutOfQuotaPolicy.dropWorkRequest, returnsNormally);
       });
 
@@ -252,7 +239,7 @@ void main() {
         const specialChars = [
           'task-with-dash',
           'task_with_underscore',
-          'task.with.dots',
+          'task.with.dots'
         ];
 
         // Test that special characters in identifiers are handled appropriately
@@ -332,10 +319,8 @@ void main() {
         expect(oneOffRequest.taskName, 'One Off Task');
         expect(oneOffRequest.tag, 'android-task');
         expect(oneOffRequest.existingWorkPolicy, ExistingWorkPolicy.replace);
-        expect(
-          oneOffRequest.outOfQuotaPolicy,
-          OutOfQuotaPolicy.runAsNonExpeditedWorkRequest,
-        );
+        expect(oneOffRequest.outOfQuotaPolicy,
+            OutOfQuotaPolicy.runAsNonExpeditedWorkRequest);
 
         // PeriodicTaskRequest validation
         final periodicRequest = PeriodicTaskRequest(
@@ -351,10 +336,8 @@ void main() {
         expect(periodicRequest.uniqueName, 'periodic-task');
         expect(periodicRequest.frequencySeconds, 900);
         expect(periodicRequest.flexIntervalSeconds, 300);
-        expect(
-          periodicRequest.existingWorkPolicy,
-          ExistingPeriodicWorkPolicy.keep,
-        );
+        expect(periodicRequest.existingWorkPolicy,
+            ExistingPeriodicWorkPolicy.keep);
       });
     });
 
@@ -406,90 +389,74 @@ void main() {
         expect(resolveForegroundServiceConfig(null), isNull);
       });
 
-      test(
-        'registerOneOffTask forwards the resolved config through pigeon',
-        () async {
-          late OneOffTaskRequest captured;
-          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-              .setMockMessageHandler(oneOffChannel, (ByteData? message) async {
-                final decoded =
-                    WorkmanagerHostApi.pigeonChannelCodec.decodeMessage(message)
-                        as List<Object?>;
-                captured = decoded[0]! as OneOffTaskRequest;
-                return WorkmanagerHostApi.pigeonChannelCodec.encodeMessage(
-                  <Object?>[],
-                );
-              });
+      test('registerOneOffTask forwards the resolved config through pigeon',
+          () async {
+        late OneOffTaskRequest captured;
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMessageHandler(oneOffChannel, (ByteData? message) async {
+          final decoded = WorkmanagerHostApi.pigeonChannelCodec
+              .decodeMessage(message) as List<Object?>;
+          captured = decoded[0]! as OneOffTaskRequest;
+          return WorkmanagerHostApi.pigeonChannelCodec
+              .encodeMessage(<Object?>[]);
+        });
 
-          await workmanager.registerOneOffTask(
-            'unique',
-            'task',
-            foregroundServiceConfig: ForegroundServiceConfig(
-              notificationTitle: 'Syncing',
-            ),
-          );
+        await workmanager.registerOneOffTask(
+          'unique',
+          'task',
+          foregroundServiceConfig:
+              ForegroundServiceConfig(notificationTitle: 'Syncing'),
+        );
 
-          expect(captured.foregroundServiceConfig, isNotNull);
-          expect(
-            captured.foregroundServiceConfig!.notificationTitle,
-            'Syncing',
-          );
-          expect(
-            captured.foregroundServiceConfig!.foregroundServiceType,
-            ForegroundServiceType.dataSync,
-          );
-        },
-      );
+        expect(captured.foregroundServiceConfig, isNotNull);
+        expect(captured.foregroundServiceConfig!.notificationTitle, 'Syncing');
+        expect(
+          captured.foregroundServiceConfig!.foregroundServiceType,
+          ForegroundServiceType.dataSync,
+        );
+      });
 
-      test(
-        'registerPeriodicTask forwards the resolved config through pigeon',
-        () async {
-          late PeriodicTaskRequest captured;
-          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-              .setMockMessageHandler(periodicChannel, (
-                ByteData? message,
-              ) async {
-                final decoded =
-                    WorkmanagerHostApi.pigeonChannelCodec.decodeMessage(message)
-                        as List<Object?>;
-                captured = decoded[0]! as PeriodicTaskRequest;
-                return WorkmanagerHostApi.pigeonChannelCodec.encodeMessage(
-                  <Object?>[],
-                );
-              });
+      test('registerPeriodicTask forwards the resolved config through pigeon',
+          () async {
+        late PeriodicTaskRequest captured;
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMessageHandler(periodicChannel, (ByteData? message) async {
+          final decoded = WorkmanagerHostApi.pigeonChannelCodec
+              .decodeMessage(message) as List<Object?>;
+          captured = decoded[0]! as PeriodicTaskRequest;
+          return WorkmanagerHostApi.pigeonChannelCodec
+              .encodeMessage(<Object?>[]);
+        });
 
-          await workmanager.registerPeriodicTask(
-            'unique',
-            'task',
-            foregroundServiceConfig: ForegroundServiceConfig(
-              foregroundServiceType: ForegroundServiceType.shortService,
-            ),
-          );
+        await workmanager.registerPeriodicTask(
+          'unique',
+          'task',
+          foregroundServiceConfig: ForegroundServiceConfig(
+            foregroundServiceType: ForegroundServiceType.shortService,
+          ),
+        );
 
-          expect(captured.foregroundServiceConfig, isNotNull);
-          expect(
-            captured.foregroundServiceConfig!.foregroundServiceType,
-            ForegroundServiceType.shortService,
-          );
-          expect(
-            captured.foregroundServiceConfig!.notificationTitle,
-            'Task in progress',
-          );
-        },
-      );
+        expect(captured.foregroundServiceConfig, isNotNull);
+        expect(
+          captured.foregroundServiceConfig!.foregroundServiceType,
+          ForegroundServiceType.shortService,
+        );
+        expect(
+          captured.foregroundServiceConfig!.notificationTitle,
+          'Task in progress',
+        );
+      });
 
       test('request carries no config when none is provided', () async {
         late OneOffTaskRequest captured;
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMessageHandler(oneOffChannel, (ByteData? message) async {
-              final decoded =
-                  WorkmanagerHostApi.pigeonChannelCodec.decodeMessage(message)
-                      as List<Object?>;
-              captured = decoded[0]! as OneOffTaskRequest;
-              return WorkmanagerHostApi.pigeonChannelCodec.encodeMessage(
-                <Object?>[],
-              );
-            });
+          final decoded = WorkmanagerHostApi.pigeonChannelCodec
+              .decodeMessage(message) as List<Object?>;
+          captured = decoded[0]! as OneOffTaskRequest;
+          return WorkmanagerHostApi.pigeonChannelCodec
+              .encodeMessage(<Object?>[]);
+        });
 
         await workmanager.registerOneOffTask('unique', 'task');
 
@@ -501,18 +468,18 @@ void main() {
       const oneOffChannel =
           'dev.flutter.pigeon.workmanager_platform_interface.WorkmanagerHostApi.registerOneOffTask';
 
-      Future<OneOffTaskRequest> captureRequest({bool expedited = false}) async {
+      Future<OneOffTaskRequest> captureRequest({
+        bool expedited = false,
+      }) async {
         late OneOffTaskRequest captured;
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMessageHandler(oneOffChannel, (ByteData? message) async {
-              final decoded =
-                  WorkmanagerHostApi.pigeonChannelCodec.decodeMessage(message)
-                      as List<Object?>;
-              captured = decoded[0]! as OneOffTaskRequest;
-              return WorkmanagerHostApi.pigeonChannelCodec.encodeMessage(
-                <Object?>[],
-              );
-            });
+          final decoded = WorkmanagerHostApi.pigeonChannelCodec
+              .decodeMessage(message) as List<Object?>;
+          captured = decoded[0]! as OneOffTaskRequest;
+          return WorkmanagerHostApi.pigeonChannelCodec
+              .encodeMessage(<Object?>[]);
+        });
 
         await workmanager.registerOneOffTask(
           'unique',
@@ -544,18 +511,15 @@ void main() {
       test('reportProgress forwards the progress map through pigeon', () async {
         late Map<String?, Object?> captured;
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-            .setMockMessageHandler(reportProgressChannel, (
-              ByteData? message,
-            ) async {
-              final decoded =
-                  WorkmanagerHostApi.pigeonChannelCodec.decodeMessage(message)
-                      as List<Object?>;
-              captured = (decoded[0]! as Map<Object?, Object?>)
-                  .cast<String?, Object?>();
-              return WorkmanagerHostApi.pigeonChannelCodec.encodeMessage(
-                <Object?>[],
-              );
-            });
+            .setMockMessageHandler(reportProgressChannel,
+                (ByteData? message) async {
+          final decoded = WorkmanagerHostApi.pigeonChannelCodec
+              .decodeMessage(message) as List<Object?>;
+          captured =
+              (decoded[0]! as Map<Object?, Object?>).cast<String?, Object?>();
+          return WorkmanagerHostApi.pigeonChannelCodec
+              .encodeMessage(<Object?>[]);
+        });
 
         await workmanager.reportProgress(<String, dynamic>{
           'progress': 0.5,
@@ -568,51 +532,41 @@ void main() {
         });
       });
 
-      test(
-        'setProgressListener enables native forwarding with a listener',
-        () async {
-          late bool captured;
-          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-              .setMockMessageHandler(setProgressListenerChannel, (
-                ByteData? message,
-              ) async {
-                final decoded =
-                    WorkmanagerHostApi.pigeonChannelCodec.decodeMessage(message)
-                        as List<Object?>;
-                captured = decoded[0]! as bool;
-                return WorkmanagerHostApi.pigeonChannelCodec.encodeMessage(
-                  <Object?>[],
-                );
-              });
+      test('setProgressListener enables native forwarding with a listener',
+          () async {
+        late bool captured;
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMessageHandler(setProgressListenerChannel,
+                (ByteData? message) async {
+          final decoded = WorkmanagerHostApi.pigeonChannelCodec
+              .decodeMessage(message) as List<Object?>;
+          captured = decoded[0]! as bool;
+          return WorkmanagerHostApi.pigeonChannelCodec
+              .encodeMessage(<Object?>[]);
+        });
 
-          await workmanager.setProgressListener((uniqueName, progress) {});
+        await workmanager.setProgressListener((uniqueName, progress) {});
 
-          expect(captured, isTrue);
-        },
-      );
+        expect(captured, isTrue);
+      });
 
-      test(
-        'setProgressListener disables native forwarding when unregistered',
-        () async {
-          late bool captured;
-          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-              .setMockMessageHandler(setProgressListenerChannel, (
-                ByteData? message,
-              ) async {
-                final decoded =
-                    WorkmanagerHostApi.pigeonChannelCodec.decodeMessage(message)
-                        as List<Object?>;
-                captured = decoded[0]! as bool;
-                return WorkmanagerHostApi.pigeonChannelCodec.encodeMessage(
-                  <Object?>[],
-                );
-              });
+      test('setProgressListener disables native forwarding when unregistered',
+          () async {
+        late bool captured;
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMessageHandler(setProgressListenerChannel,
+                (ByteData? message) async {
+          final decoded = WorkmanagerHostApi.pigeonChannelCodec
+              .decodeMessage(message) as List<Object?>;
+          captured = decoded[0]! as bool;
+          return WorkmanagerHostApi.pigeonChannelCodec
+              .encodeMessage(<Object?>[]);
+        });
 
-          await workmanager.setProgressListener(null);
+        await workmanager.setProgressListener(null);
 
-          expect(captured, isFalse);
-        },
-      );
+        expect(captured, isFalse);
+      });
     });
   });
 }
